@@ -86,7 +86,9 @@ def update_metadata_cache_distlink(
 
     # Then look for the toplevels for this package
     for fn in os.listdir(dn):
-        if fn in toplevels or fn.rstrip(".py") in toplevels:
+        if fn in toplevels or (
+            fn.endswith(".py") and fn[: -len(".py")] in toplevels
+        ):
             to_include.append(os.path.join(dn, fn))
 
     # Finally recursively add all items found to
