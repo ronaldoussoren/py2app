@@ -923,6 +923,23 @@ class TestParsing(TestCase):
                     pathlib.Path("."),
                 )
 
+    def test_invalid_bundle_plist_files(self):
+        bundle = {"script": "scriptmod.py", "plist": "Info.plist"}
+        config = {"tool": {"py2app": {"bundle": {"test": bundle}}}}
+        for data in (
+            b"<plist><dict>",
+            b"<plist><integer>abc</integer></plist>",
+            plistlib.dumps([], fmt=plistlib.FMT_BINARY),
+        ):
+            with self.subTest(data=data), mock.patch(
+                "py2app._config.open", return_value=io.BytesIO(data)
+            ):
+                with self.assertRaisesRegex(
+                    _config.ConfigurationError,
+                    "'tool.py2app.bundle.test.plist' invalid plist file",
+                ):
+                    _config.parse_pyproject(config, pathlib.Path("."))
+
     def test_bundle_options(self):
         with self.subTest("missing bundles"):
             with self.assertRaisesRegex(
