@@ -14,6 +14,7 @@ import re
 import sys
 import sysconfig
 import typing
+import xml.parsers.expat
 
 T = typing.TypeVar("T")
 
@@ -486,12 +487,18 @@ def parse_pyproject(
                     try:
                         with open(config_root / value, "rb") as stream:
                             value = plistlib.load(stream)
+                        if not isinstance(value, dict):
+                            raise plistlib.InvalidFileException()
 
                     except OSError:
                         raise ConfigurationError(
                             f"'tool.py2app.bundle.{bundle_name}.{key}' cannot open {value!r}"
                         )
-                    except plistlib.InvalidFileException:
+                    except (
+                        plistlib.InvalidFileException,
+                        ValueError,
+                        xml.parsers.expat.ExpatError,
+                    ):
                         raise ConfigurationError(
                             f"'tool.py2app.bundle.{bundle_name}.{key}' invalid plist file"
                         )
